@@ -1,11 +1,10 @@
 from google.genai import errors
 
-from app.gemini_client import client
-from app.memory import ConversationMemory
+from app.assistant import GeminiAssistant
 
 
 def main():
-    memory = ConversationMemory()
+    assistant = GeminiAssistant()
 
     print("Gemini AI Assistant")
     print("Type 'exit' to quit.\n")
@@ -17,27 +16,11 @@ def main():
             print("Goodbye!")
             break
 
-        memory.add_user_message(user_input)
-
         try:
-            # Build conversation context
-            conversation = ""
-
-            for message in memory.get_history():
-                role = "User" if message["role"] == "user" else "Assistant"
-                conversation += f"{role}: {message['content']}\n"
-
-            interaction = client.interactions.create(
-                model="gemini-3.5-flash-lite",
-                input=conversation,
-            )
-
-            response = interaction.output_text
+            response = assistant.ask(user_input)
 
             print("Gemini:", response)
             print()
-
-            memory.add_assistant_message(response)
 
         except errors.APIError as e:
             print("Gemini API error:", e)
