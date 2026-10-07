@@ -1,39 +1,43 @@
 class QueryRouter:
     def route(self, query):
-        query_lower = query.lower()
+        query_lower = query.lower().strip()
 
-        # Bitcoin / cryptocurrency
-        if any(keyword in query_lower for keyword in [
+        # 1. Bitcoin / cryptocurrency
+        bitcoin_keywords = [
             "bitcoin",
             "btc",
             "crypto price",
             "bitcoin price"
-        ]):
+        ]
+
+        if any(keyword in query_lower for keyword in bitcoin_keywords):
             return "bitcoin"
 
-        # Mumbai weather
+        # 2. Mumbai weather
+        weather_keywords = [
+            "weather",
+            "temperature",
+            "hot",
+            "cold",
+            "rain",
+            "raining",
+            "forecast",
+            "humidity",
+            "wind",
+            "climate",
+            "conditions"
+        ]
+
         if (
-            any(keyword in query_lower for keyword in [
-                "weather",
-                "temperature",
-                "hot",
-                "cold",
-                "rain",
-                "raining",
-                "forecast",
-                "humidity",
-                "wind",
-                "climate"
-            ])
-            and "mumbai" in query_lower
+            "mumbai" in query_lower
+            and any(keyword in query_lower for keyword in weather_keywords)
         ):
             return "weather"
 
-        # Web / current information
-        if any(keyword in query_lower for keyword in [
+        # 3. General web / current information
+        web_keywords = [
             "latest",
             "recent",
-            "current",
             "today",
             "news",
             "breaking",
@@ -43,9 +47,15 @@ class QueryRouter:
             "when did",
             "price of",
             "released",
-            "release"
-        ]):
+            "release",
+            "current",
+            "this week",
+            "this month",
+            "recently"
+        ]
+
+        if any(keyword in query_lower for keyword in web_keywords):
             return "web"
 
-        # General question
+        # 4. General AI question
         return "general"
