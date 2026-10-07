@@ -3,8 +3,13 @@ from pathlib import Path
 
 
 class ConversationMemory:
-    def __init__(self, file_path="data/conversation.json"):
+    def __init__(
+        self,
+        file_path="data/conversation.json",
+        max_messages=20
+    ):
         self.file_path = Path(file_path)
+        self.max_messages = max_messages
 
         # Create the data directory if it doesn't exist
         self.file_path.parent.mkdir(parents=True, exist_ok=True)
@@ -42,6 +47,8 @@ class ConversationMemory:
             "content": message
         })
 
+        self.history = self.history[-self.max_messages:]
+
         self.save()
 
     def add_assistant_message(self, message):
@@ -49,6 +56,8 @@ class ConversationMemory:
             "role": "assistant",
             "content": message
         })
+
+        self.history = self.history[-self.max_messages:]
 
         self.save()
 
