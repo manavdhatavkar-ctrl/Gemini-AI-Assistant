@@ -29,5 +29,23 @@ class QueryRouter:
         ):
             return "weather"
 
+        # Web / current information
+        if any(keyword in query_lower for keyword in [
+            "latest",
+            "recent",
+            "current",
+            "today",
+            "news",
+            "breaking",
+            "updates",
+            "what happened",
+            "who is",
+            "when did",
+            "price of",
+            "released",
+            "release"
+        ]):
+            return "web"
+
         # General question
         return "general"

@@ -22,6 +22,9 @@ class GeminiAssistant:
         if query_type in ["bitcoin", "weather"]:
             realtime_data = self.search_service.search(user_input)
 
+        elif query_type == "web":
+            realtime_data = self.search_service.web_search(user_input)
+
         # Build conversation context
         conversation = ""
 
