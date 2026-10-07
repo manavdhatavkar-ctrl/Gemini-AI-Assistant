@@ -14,7 +14,13 @@ class GeminiAssistant:
         # Check whether real-time information is needed
         realtime_data = None
 
-        if "bitcoin" in user_input.lower() or "btc" in user_input.lower():
+        query_lower = user_input.lower()
+
+        if (
+            "bitcoin" in query_lower
+            or "btc" in query_lower
+            or ("weather" in query_lower and "mumbai" in query_lower)
+        ):
             realtime_data = self.search_service.search(user_input)
 
         # Build conversation context

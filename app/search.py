@@ -12,6 +12,9 @@ class SearchService:
         if "bitcoin" in query_lower or "btc" in query_lower:
             return self.get_bitcoin_price()
 
+        if "weather" in query_lower and "mumbai" in query_lower:
+            return self.get_mumbai_weather()
+
         return "No real-time data provider is available for this query."
 
     def get_bitcoin_price(self):
@@ -30,3 +33,31 @@ class SearchService:
         price = data["bitcoin"]["usd"]
 
         return f"The current Bitcoin price is ${price:,.2f} USD."
+
+    def get_mumbai_weather(self):
+        url = "https://api.open-meteo.com/v1/forecast"
+
+        params = {
+            "latitude": 19.0760,
+            "longitude": 72.8777,
+            "current": "temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m",
+            "timezone": "Asia/Kolkata"
+        }
+
+        response = requests.get(url, params=params, timeout=10)
+        response.raise_for_status()
+
+        data = response.json()
+        current = data["current"]
+
+        temperature = current["temperature_2m"]
+        humidity = current["relative_humidity_2m"]
+        wind_speed = current["wind_speed_10m"]
+        weather_code = current["weather_code"]
+
+        return (
+            f"Current weather in Mumbai: "
+            f"{temperature}°C, humidity {humidity}%, "
+            f"wind speed {wind_speed} km/h, "
+            f"weather code {weather_code}."
+        )
