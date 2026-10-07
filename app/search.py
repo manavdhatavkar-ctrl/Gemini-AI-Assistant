@@ -12,7 +12,21 @@ class SearchService:
         if "bitcoin" in query_lower or "btc" in query_lower:
             return self.get_bitcoin_price()
 
-        if "weather" in query_lower and "mumbai" in query_lower:
+        if (
+            any(keyword in query_lower for keyword in [
+                "weather",
+                "temperature",
+                "hot",
+                "cold",
+                "rain",
+                "raining",
+                "forecast",
+                "humidity",
+                "wind",
+                "climate"
+            ])
+            and "mumbai" in query_lower
+        ):
             return self.get_mumbai_weather()
 
         return "No real-time data provider is available for this query."

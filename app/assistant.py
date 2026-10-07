@@ -1,5 +1,6 @@
 from app.gemini_client import client
 from app.memory import ConversationMemory
+from app.router import QueryRouter
 from app.search import SearchService
 
 
@@ -7,20 +8,18 @@ class GeminiAssistant:
     def __init__(self):
         self.memory = ConversationMemory()
         self.search_service = SearchService()
+        self.router = QueryRouter()
 
     def ask(self, user_input):
         self.memory.add_user_message(user_input)
 
-        # Check whether real-time information is needed
+        # Determine the type of query
+        query_type = self.router.route(user_input)
+
+        # Retrieve real-time information when required
         realtime_data = None
 
-        query_lower = user_input.lower()
-
-        if (
-            "bitcoin" in query_lower
-            or "btc" in query_lower
-            or ("weather" in query_lower and "mumbai" in query_lower)
-        ):
+        if query_type in ["bitcoin", "weather"]:
             realtime_data = self.search_service.search(user_input)
 
         # Build conversation context
