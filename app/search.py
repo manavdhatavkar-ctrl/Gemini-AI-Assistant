@@ -34,90 +34,148 @@ class SearchService:
         return "No real-time data provider is available for this query."
 
     def get_bitcoin_price(self):
-        url = "https://api.coingecko.com/api/v3/simple/price"
+        """Retrieve the current Bitcoin price."""
 
-        params = {
-            "ids": "bitcoin",
-            "vs_currencies": "usd"
-        }
+        try:
+            url = "https://api.coingecko.com/api/v3/simple/price"
 
-        response = requests.get(url, params=params, timeout=10)
-        response.raise_for_status()
+            params = {
+                "ids": "bitcoin",
+                "vs_currencies": "usd"
+            }
 
-        data = response.json()
+            response = requests.get(
+                url,
+                params=params,
+                timeout=10
+            )
 
-        price = data["bitcoin"]["usd"]
+            response.raise_for_status()
 
-        return f"The current Bitcoin price is ${price:,.2f} USD."
+            data = response.json()
+
+            price = data["bitcoin"]["usd"]
+
+            return f"The current Bitcoin price is ${price:,.2f} USD."
+
+        except requests.RequestException:
+            return (
+                "Bitcoin price service is temporarily unavailable. "
+                "Please try again later."
+            )
+
+        except (ValueError, KeyError):
+            return (
+                "Bitcoin price service returned an unexpected response. "
+                "Please try again later."
+            )
 
     def get_mumbai_weather(self):
-        url = "https://api.open-meteo.com/v1/forecast"
+        """Retrieve the current weather in Mumbai."""
 
-        params = {
-            "latitude": 19.0760,
-            "longitude": 72.8777,
-            "current": "temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m",
-            "timezone": "Asia/Kolkata"
-        }
+        try:
+            url = "https://api.open-meteo.com/v1/forecast"
 
-        response = requests.get(url, params=params, timeout=10)
-        response.raise_for_status()
+            params = {
+                "latitude": 19.0760,
+                "longitude": 72.8777,
+                "current": (
+                    "temperature_2m,"
+                    "relative_humidity_2m,"
+                    "weather_code,"
+                    "wind_speed_10m"
+                ),
+                "timezone": "Asia/Kolkata"
+            }
 
-        data = response.json()
-        current = data["current"]
+            response = requests.get(
+                url,
+                params=params,
+                timeout=10
+            )
 
-        temperature = current["temperature_2m"]
-        humidity = current["relative_humidity_2m"]
-        wind_speed = current["wind_speed_10m"]
-        weather_code = current["weather_code"]
+            response.raise_for_status()
 
-        return (
-            f"Current weather in Mumbai: "
-            f"{temperature}°C, humidity {humidity}%, "
-            f"wind speed {wind_speed} km/h, "
-            f"weather code {weather_code}."
-        )
+            data = response.json()
+            current = data["current"]
 
+            temperature = current["temperature_2m"]
+            humidity = current["relative_humidity_2m"]
+            wind_speed = current["wind_speed_10m"]
+            weather_code = current["weather_code"]
+
+            return (
+                f"Current weather in Mumbai: "
+                f"{temperature}°C, humidity {humidity}%, "
+                f"wind speed {wind_speed} km/h, "
+                f"weather code {weather_code}."
+            )
+
+        except requests.RequestException:
+            return (
+                "Mumbai weather service is temporarily unavailable. "
+                "Please try again later."
+            )
+
+        except (ValueError, KeyError):
+            return (
+                "Mumbai weather service returned an unexpected response. "
+                "Please try again later."
+            )
+    
     def web_search(self, query):
         """Search the web using Tavily."""
 
-        url = "https://api.tavily.com/search"
+        try:
+            url = "https://api.tavily.com/search"
 
-        payload = {
-            "api_key": TAVILY_API_KEY,
-            "query": query,
-            "search_depth": "basic",
-            "max_results": 5,
-            "include_answer": True
-        }
+            payload = {
+                "api_key": TAVILY_API_KEY,
+                "query": query,
+                "search_depth": "basic",
+                "max_results": 5,
+                "include_answer": True
+            }
 
-        response = requests.post(
-            url,
-            json=payload,
-            timeout=15
-        )
-
-        response.raise_for_status()
-
-        data = response.json()
-
-        answer = data.get("answer")
-
-        if answer:
-            return answer
-
-        results = data.get("results", [])
-
-        if not results:
-            return "No web search results were found."
-
-        formatted_results = []
-
-        for result in results:
-            formatted_results.append(
-                f"Title: {result.get('title')}\n"
-                f"Content: {result.get('content')}\n"
-                f"URL: {result.get('url')}"
+            response = requests.post(
+                url,
+                json=payload,
+                timeout=15
             )
 
-        return "\n\n".join(formatted_results)
+            response.raise_for_status()
+
+            data = response.json()
+
+            answer = data.get("answer")
+
+            if answer:
+                return answer
+
+            results = data.get("results", [])
+
+            if not results:
+                return "No web search results were found."
+
+            formatted_results = []
+
+            for result in results:
+                formatted_results.append(
+                    f"Title: {result.get('title')}\n"
+                    f"Content: {result.get('content')}\n"
+                    f"URL: {result.get('url')}"
+                )
+
+            return "\n\n".join(formatted_results)
+
+        except requests.RequestException:
+            return (
+                "Web search is temporarily unavailable. "
+                "Please try again later."
+            )
+
+        except (ValueError, KeyError):
+            return (
+                "The web search returned an unexpected response. "
+                "Please try again later."
+            )
