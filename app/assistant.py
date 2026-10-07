@@ -35,10 +35,14 @@ class GeminiAssistant:
         # Add real-time information to Gemini's context
         if realtime_data:
             conversation += (
-                "\nReal-time information retrieved from an external API:\n"
+                "\n\n--- EXTERNAL REAL-TIME INFORMATION ---\n"
+                "The following information was retrieved from an external "
+                "data source. Use it as reference information when answering "
+                "the user's question.\n\n"
                 f"{realtime_data}\n"
+                "\n--- END EXTERNAL INFORMATION ---\n"
             )
-
+            
         interaction = client.interactions.create(
             model="gemini-3.5-flash-lite",
             input=conversation,

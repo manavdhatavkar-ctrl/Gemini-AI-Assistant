@@ -124,7 +124,7 @@ class SearchService:
             )
     
     def web_search(self, query):
-        """Search the web using Tavily."""
+        """Search the web using Tavily and return structured results."""
 
         try:
             url = "https://api.tavily.com/search"
@@ -147,26 +147,35 @@ class SearchService:
 
             data = response.json()
 
-            answer = data.get("answer")
-
-            if answer:
-                return answer
-
+            answer = data.get("answer", "")
             results = data.get("results", [])
 
-            if not results:
+            if not answer and not results:
                 return "No web search results were found."
 
             formatted_results = []
 
-            for result in results:
+            if answer:
                 formatted_results.append(
-                    f"Title: {result.get('title')}\n"
-                    f"Content: {result.get('content')}\n"
-                    f"URL: {result.get('url')}"
+                    f"Search summary:\n{answer}"
                 )
 
-            return "\n\n".join(formatted_results)
+            if results:
+                formatted_results.append("\nSources:")
+
+                for index, result in enumerate(results, start=1):
+                    title = result.get("title", "Unknown title")
+                    content = result.get("content", "")[:500]
+                    url = result.get("url", "")
+
+                    formatted_results.append(
+                        f"\nSource {index}:\n"
+                        f"Title: {title}\n"
+                        f"Content: {content}\n"
+                        f"URL: {url}"
+                    )
+
+            return "\n".join(formatted_results)
 
         except requests.RequestException:
             return (
