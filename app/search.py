@@ -150,41 +150,25 @@ class SearchService:
             answer = data.get("answer", "")
             results = data.get("results", [])
 
-            if not answer and not results:
-                return "No web search results were found."
-
-            formatted_results = []
-
-            if answer:
-                formatted_results.append(
-                    f"Search summary:\n{answer}"
-                )
-
-            if results:
-                formatted_results.append("\nSources:")
-
-                for index, result in enumerate(results, start=1):
-                    title = result.get("title", "Unknown title")
-                    content = result.get("content", "")[:500]
-                    url = result.get("url", "")
-
-                    formatted_results.append(
-                        f"\nSource {index}:\n"
-                        f"Title: {title}\n"
-                        f"Content: {content}\n"
-                        f"URL: {url}"
-                    )
-
-            return "\n".join(formatted_results)
+            return {
+                "answer": answer,
+                "results": results
+            }
 
         except requests.RequestException:
-            return (
-                "Web search is temporarily unavailable. "
-                "Please try again later."
-            )
+            return {
+                "answer": (
+                    "Web search is temporarily unavailable. "
+                    "Please try again later."
+                ),
+                "results": []
+            }
 
         except (ValueError, KeyError):
-            return (
-                "The web search returned an unexpected response. "
-                "Please try again later."
-            )
+            return {
+                "answer": (
+                    "The web search returned an unexpected response. "
+                    "Please try again later."
+                ),
+                "results": []
+            }
