@@ -77,6 +77,11 @@ gemini-ai-assistant/
 |   +-- conversation.json
 |
 +-- tests/
+|   +-- test_assistant.py
+|   +-- test_memory.py
+|   +-- test_router.py
+|   +-- test_search.py
+|   +-- test_search_errors.py
 |
 +-- .env.example
 +-- .gitignore
@@ -213,6 +218,28 @@ The application includes fallback responses for common network failures from Coi
 - Do not commit conversation history or personal data.
 - Rotate an API key immediately if it is accidentally exposed.
 
+## Testing
+
+The project includes automated unit tests for query routing, conversation memory, search services, and error handling.
+
+Run the complete test suite from the project root:
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+The tests cover:
+
+- Query routing for Bitcoin, weather, web search, and general questions.
+- Conversation memory, persistence, clearing, and message limits.
+- Successful responses from CoinGecko, Open-Meteo, and Tavily.
+- External API connection failures.
+- Conversation rollback when a Gemini request fails.
+
+**Latest test result:** 16 tests passed.
+
+The search-service tests use mocked HTTP responses, so they do not require live calls to the external search APIs.
+
 ## Limitations
 
 - The specialized weather route currently supports Mumbai.
@@ -223,7 +250,7 @@ The application includes fallback responses for common network failures from Coi
 
 ## Future Improvements
 
-- Add automated unit and integration tests.
+- Expand automated unit and integration test coverage.
 - Improve intent classification and query routing.
 - Support additional cities, currencies, and data providers.
 - Add conversation export and configurable memory management.
