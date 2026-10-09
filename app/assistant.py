@@ -78,12 +78,17 @@ class GeminiAssistant:
                 "\n--- END EXTERNAL INFORMATION ---\n"
             )
 
-        interaction = client.interactions.create(
-            model="gemini-3.5-flash-lite",
-            input=conversation,
-        )
+        try:
+            interaction = client.interactions.create(
+                model="gemini-3.5-flash-lite",
+                input=conversation,
+            )
 
-        response = interaction.output_text
+            response = interaction.output_text
+
+        except Exception:
+            self.memory.remove_last_user_message()
+            raise
 
         self.memory.add_assistant_message(response)
 

@@ -61,6 +61,16 @@ class ConversationMemory:
 
         self.save()
 
+    def remove_last_user_message(self):
+        """Remove the latest user message if it has no assistant response."""
+
+        if (
+            self.history
+            and self.history[-1]["role"] == "user"
+        ):
+            self.history.pop()
+            self.save()
+
     def get_history(self):
         return self.history
 
