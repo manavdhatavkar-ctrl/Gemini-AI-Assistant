@@ -104,7 +104,7 @@ The `tests/` directory is reserved for automated tests. The conversation JSON fi
 ### 1. Clone the repository
 
 ```bash
-git clone <YOUR_GITHUB_REPOSITORY_URL>
+git clone <https://github.com/manavdhatavkar-ctrl/Gemini-AI-Assistant.git>
 cd gemini-ai-assistant
 ```
 
